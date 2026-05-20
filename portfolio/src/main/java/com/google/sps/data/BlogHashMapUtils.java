@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-package com.google.sps.servlets;
+package com.google.sps.data;
 
 import com.google.sps.data.BlogHashMap;
 import com.google.sps.data.BlogMessage;

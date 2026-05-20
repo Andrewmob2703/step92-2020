@@ -20,6 +20,10 @@ import com.google.appengine.api.datastore.Entity;
 import com.google.appengine.api.users.UserService;
 import com.google.appengine.api.users.UserServiceFactory;
 import com.google.gson.Gson;
+import com.google.sps.data.BlogConstants;
+import com.google.sps.data.FollowedTag;
+import com.google.sps.data.LoadFollowedTags;
+
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.*;

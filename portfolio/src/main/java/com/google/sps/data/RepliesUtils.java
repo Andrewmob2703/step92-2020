@@ -12,15 +12,14 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-package com.google.sps.servlets;
+package com.google.sps.data;
 
-import com.google.sps.data.BlogMessage;
 import java.util.ArrayList;
 import java.util.List;
 
 public final class RepliesUtils {
   public static List<BlogMessage> putRepliesWithPosts(List<BlogMessage> blogMessagesAll) {
-    // Separate posts from replies from |blogMessages|.
+    // Separate posts from replies.
     // Add replies to messageReplies for the respective posts.
     List<BlogMessage> blogMessagesParents = new ArrayList<BlogMessage>();
     List<BlogMessage> blogMessagesReplies = new ArrayList<BlogMessage>();
