@@ -10,8 +10,8 @@
 
   <properties>
     <!-- This project uses Java 8 -->
-    <maven.compiler.source>17</maven.compiler.source>
-    <maven.compiler.target>17</maven.compiler.target>
+    <maven.compiler.source>1.8</maven.compiler.source>
+    <maven.compiler.target>1.8</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <failOnMissingWebXml>false</failOnMissingWebXml>
   </properties>
@@ -86,9 +86,6 @@
         <configuration>
           <deploy.projectId>bipoc-blogspace</deploy.projectId>
           <deploy.version>1</deploy.version>
-          <devserver.jvmFlags>
-            <jvmFlag>--add-opens=java.base/java.net=ALL-UNNAMED</jvmFlag>
-          </devserver.jvmFlags>
         </configuration>
       </plugin>
     </plugins>
