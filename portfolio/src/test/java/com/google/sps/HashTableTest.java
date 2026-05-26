@@ -67,36 +67,34 @@ public final class HashTableTest {
   }
 
   @Test
-  public void multipleBlogPostsForFewTags() {
-    /*
-     * should return a Hashmap with the appropriate amount of LinkedLists,
-     * whose size is equal to the amount of posts per tag.
-     */
+  public void requestedNumberOfPostsPerTagOrLess() {
+    // Should return the requested number of posts per tag or less if the tag
+    // contains less posts in the DB.
     BlogHashMap actual = new BlogHashMap();
     List<BlogMessage> blogMessages = new ArrayList<>();
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 10; i++) {
       blogMessages.add(
-          new BlogMessage(i, "#general", "Test Message", "Steven", "", new ArrayList<BlogMessage>(),
+          new BlogMessage(i, "#general", "Test Message Steven", "Steven", "", new ArrayList<BlogMessage>(),
               System.currentTimeMillis(), 0));
     }
     for (int i = 0; i < 4; i++) {
       blogMessages.add(
-          new BlogMessage(i, "#wellbeing", "Test Message", "Tayyaba", "", new ArrayList<BlogMessage>(),
+          new BlogMessage(i, "#wellbeing", "Test Message Tayyaba", "Tayyaba", "", new ArrayList<BlogMessage>(),
               System.currentTimeMillis(), 0));
     }
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 6; i++) {
       blogMessages.add(
-          new BlogMessage(i, "#music", "Test Message", "Andrew", "", new ArrayList<BlogMessage>(),
+          new BlogMessage(i, "#music", "Test Message Andrew", "Andrew", "", new ArrayList<BlogMessage>(),
               System.currentTimeMillis(), 0));
     }
     actual.putInMap(blogMessages);
-
-    Collection<String> keys = Arrays.asList("#general", "#wellbeing", "#music");
-    for (String key : keys) {
-      List<String> keyInList = new ArrayList<>();
-      keyInList.add(key);
-      Assert.assertEquals(4, actual.getMessages(keyInList, 4).size());
-    }
+    
+    // Tag has 10 posts, but only 6 are requested. Only 6 are returned.
+    Assert.assertEquals(6, actual.getMessages(List.of("#general"), 6).size());
+    // Tag has 4 posts, and exactly 4 are requested.
+    Assert.assertEquals(4, actual.getMessages(List.of("#wellbeing"), 4).size());
+    // Tag has 6 posts, but 10 are requested. Only 6 are returned.
+    Assert.assertEquals(6, actual.getMessages(List.of("#music"), 10).size());
   }
 
   @Test
@@ -106,17 +104,19 @@ public final class HashTableTest {
     List<BlogMessage> expected = new ArrayList<>();
     List<BlogMessage> blogMessages = new ArrayList<>();
     for (int i = 0; i < 4; i++) {
-      long time = System.currentTimeMillis();
+      long time = System.currentTimeMillis() + i;
       blogMessages.add(
-          new BlogMessage(i, "#general", "Test Message", "Steven", "", new ArrayList<BlogMessage>(), time, 0));
+          new BlogMessage(i, "#general", "Test Message_" + i, "Steven", "", new ArrayList<BlogMessage>(), time, 0));
       expected.add(
-          new BlogMessage(i, "#general", "Test Message", "Steven", "", new ArrayList<BlogMessage>(), time, 0));
+          new BlogMessage(i, "#general", "Test Message_" + i, "Steven", "", new ArrayList<BlogMessage>(), time, 0));
     }
     actual.putInMap(blogMessages);
 
     // Hashmap should return the most recent message first.
     Assert.assertEquals(
         expected.get(3).getTimestamp(), actual.getMessages(List.of("#general"), 1).pop().getTimestamp());
+    Assert.assertEquals(
+        expected.get(3).getMessage(), actual.getMessages(List.of("#general"), 1).pop().getMessage());
   }
 
   @Test

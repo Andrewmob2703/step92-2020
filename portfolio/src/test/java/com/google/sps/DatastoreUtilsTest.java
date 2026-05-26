@@ -85,7 +85,7 @@ public final class DatastoreUtilsTest {
   private void createDatastoreEntities() {
     createUserEntity("123456", "hasMultipleTags", HAS_MULTIPLE_TAGS_EMAIL);
     createBlogMessageEntity("test1", "test text business", "#business", 0);
-    createBlogMessageEntity("test2", "test text business", "#business", 0);
+    createBlogMessageEntity("test2", "Last test text business", "#business", 0);
 
     List<String> multipleTagsFollowed = new ArrayList<String>();
     multipleTagsFollowed.add("#business");
@@ -98,7 +98,7 @@ public final class DatastoreUtilsTest {
   }
 
   @Test
-  public void createDatastoreEntitiesWithResponse() {
+  public void postsAndRepliesAreCorrectlySeparatedTest() {
     BlogMessage parent = new BlogMessage (
         1, "#business", "test text business", "nickname", HAS_TAGS_EMAIL, new ArrayList<BlogMessage>(), 0, 0);
     BlogMessage child = new BlogMessage (
@@ -113,7 +113,7 @@ public final class DatastoreUtilsTest {
 
   @Test
   public void loadAllBlogsOrLastTestTrue() {
-    createDatastoreEntities();
+    createDatastoreEntities(); // has 2 posts.
     List<BlogMessage> actual = DatastoreUtils.LoadAllBlogsOrLast(true);
 
     Assert.assertEquals(2, actual.size());
@@ -124,7 +124,7 @@ public final class DatastoreUtilsTest {
     createDatastoreEntities();
     List<BlogMessage> actual = DatastoreUtils.LoadAllBlogsOrLast(false);
 
-    Assert.assertEquals("test2", actual.get(0).getSender());
+    Assert.assertEquals("Last test text business", actual.get(0).getMessage());
   }
 
   @Test
@@ -153,8 +153,9 @@ public final class DatastoreUtilsTest {
     blogMessages.add(testMusic);
     blogMessages.add(testEducation);
     LinkedList<BlogMessage> actual = BlogHashMapUtils.sortAndLoadFromBlogHashMap(
-        blogMessages, tagsToSearch, 1);
+        blogMessages, tagsToSearch, 10);
 
+    // Returns the only message with the tag #music.
     Assert.assertEquals(1, actual.size());
   }
   

@@ -86,6 +86,11 @@
         <configuration>
           <deploy.projectId>bipoc-blogspace</deploy.projectId>
           <deploy.version>1</deploy.version>
+          <jvmFlags>
+            <jvmFlag>--add-opens=java.base/java.net=ALL-UNNAMED</jvmFlag>
+            <jvmFlag>--add-opens=java.base/sun.net.www.protocol.http=ALL-UNNAMED</jvmFlag>
+            <jvmFlag>--add-opens=java.base/sun.net.www.protocol.https=ALL-UNNAMED</jvmFlag>
+          </jvmFlags>
         </configuration>
       </plugin>
     </plugins>

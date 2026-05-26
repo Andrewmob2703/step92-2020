@@ -14,8 +14,6 @@
 
 package com.google.sps.data;
 
-import com.google.sps.data.BlogHashMap;
-import com.google.sps.data.BlogMessage;
 import java.util.LinkedList;
 import java.util.List;
 
