@@ -52,9 +52,8 @@ public final class DatastoreUtils {
  
   // Takes BlogMessage details and puts in datastore.
   public static void putBlogsInDatastore(
-        String tag, String message, String nickname, long parentID) {
-    // Only put BlogMessages with a message in datastore.
-    if (message == null || message.isEmpty()) {
+        String tag, String message, String nickname, long parentID, String imageUrl) {
+    if ((message == null || message.isEmpty()) && (imageUrl == null || imageUrl.isEmpty())) {
       return;
     }
     Entity blogMessageEntity = new Entity(BlogConstants.BLOG_ENTITY_KIND);
@@ -63,6 +62,7 @@ public final class DatastoreUtils {
     blogMessageEntity.setProperty(BlogConstants.TIME, System.currentTimeMillis());
     blogMessageEntity.setProperty("tag", tag);
     blogMessageEntity.setProperty(BlogConstants.PARENTID_PARAMETER, parentID);
+    blogMessageEntity.setProperty("imageUrl", imageUrl);
  
     DatastoreService datastore = DatastoreServiceFactory.getDatastoreService();
     datastore.put(blogMessageEntity);
@@ -95,10 +95,11 @@ public final class DatastoreUtils {
       String nickname = (String) entity.getProperty("nickname");
       String email = (String) userService.getCurrentUser().getEmail();
       long parentID = (long) entity.getProperty("parentID");
+      String imageUrl = (String) entity.getProperty("imageUrl");
       ArrayList<BlogMessage> messageReplies = new ArrayList<BlogMessage>();
  
       BlogMessage message = new BlogMessage(
-            messageId, tag, comment, nickname, email, messageReplies, timestamp, parentID);
+            messageId, tag, comment, nickname, email, messageReplies, timestamp, parentID, imageUrl);
       blogMessages.add(message);
       if (!all) {
         break;

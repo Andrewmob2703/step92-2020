@@ -87,10 +87,10 @@ public class DataServlet extends HttpServlet {
   @Override
   public void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
     // Get Post parameters.
-    // We can't process an empty message.
-    // Also a post without a tag will be assigned the default tag.
     String message = request.getParameter(BlogConstants.MESSAGE_PARAMETER);
-    if (message == null || message.isEmpty()) {
+    String imageUrl = getUploadedFileUrl(request, "image");
+    
+    if ((message == null || message.isEmpty()) && (imageUrl == null || imageUrl.isEmpty())) {
       response.setContentType("text/html");
       response.getWriter().println("<h2> Cannot post empty message.</h2>");
       return;
@@ -112,9 +112,7 @@ public class DataServlet extends HttpServlet {
       return;
     } 
  
-    // TODO: Handle image file sent with FormData.
- 
-    DatastoreUtils.putBlogsInDatastore(postTag, message, nickname, parentID);
+    DatastoreUtils.putBlogsInDatastore(postTag, message, nickname, parentID, imageUrl);
  
     // Respond with the recent post.
     // |LoadAllBlogsOrLast| returns the recent post if false is passed.

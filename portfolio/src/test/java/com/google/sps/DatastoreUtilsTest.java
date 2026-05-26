@@ -72,6 +72,7 @@ public final class DatastoreUtilsTest {
     blogMessageEntity.setProperty(BlogConstants.TIME, System.currentTimeMillis());
     blogMessageEntity.setProperty(TAG, tag);
     blogMessageEntity.setProperty(BlogConstants.PARENTID_PARAMETER, parentID);
+    blogMessageEntity.setProperty("imageUrl", null);
     datastore.put(blogMessageEntity);
   }
 
@@ -100,9 +101,9 @@ public final class DatastoreUtilsTest {
   @Test
   public void postsAndRepliesAreCorrectlySeparatedTest() {
     BlogMessage parent = new BlogMessage (
-        1, "#business", "test text business", "nickname", HAS_TAGS_EMAIL, new ArrayList<BlogMessage>(), 0, 0);
+        1, "#business", "test text business", "nickname", HAS_TAGS_EMAIL, new ArrayList<BlogMessage>(), 0, 0, null);
     BlogMessage child = new BlogMessage (
-        2, "#business", "test text business", "nickname", HAS_TAGS_EMAIL, new ArrayList<BlogMessage>(), 0, parent.getMessageId());
+        2, "#business", "test text business", "nickname", HAS_TAGS_EMAIL, new ArrayList<BlogMessage>(), 0, parent.getMessageId(), null);
     List<BlogMessage> testMessages = new ArrayList<BlogMessage>();
     testMessages.add(parent);
     testMessages.add(child);
@@ -144,11 +145,11 @@ public final class DatastoreUtilsTest {
     List<String> tagsToSearch = new ArrayList<String>();
     tagsToSearch.add("#music");
     BlogMessage testBusiness = new BlogMessage (
-        1, "#business", "test text business", "nickname", HAS_TAGS_EMAIL, new ArrayList<BlogMessage>(), 0, 0);
+        1, "#business", "test text business", "nickname", HAS_TAGS_EMAIL, new ArrayList<BlogMessage>(), 0, 0, null);
     BlogMessage testMusic = new BlogMessage (
-        1, "#music", "test text music", "nickname", HAS_TAGS_EMAIL, new ArrayList<BlogMessage>(), 0, 0);
+        1, "#music", "test text music", "nickname", HAS_TAGS_EMAIL, new ArrayList<BlogMessage>(), 0, 0, null);
     BlogMessage testEducation = new BlogMessage (
-        1, "#education", "test text education", "nickname", HAS_TAGS_EMAIL, new ArrayList<BlogMessage>(), 0, 0);
+        1, "#education", "test text education", "nickname", HAS_TAGS_EMAIL, new ArrayList<BlogMessage>(), 0, 0, null);
     blogMessages.add(testBusiness);
     blogMessages.add(testMusic);
     blogMessages.add(testEducation);
@@ -168,11 +169,11 @@ public final class DatastoreUtilsTest {
     DatastoreService ds = DatastoreServiceFactory.getDatastoreService();
     assertEquals(0, ds.prepare(new Query(BlogConstants.BLOG_ENTITY_KIND)).countEntities(withLimit(5)));
     
-    DatastoreUtils.putBlogsInDatastore(postTag, post, nickname, parentID);
+    DatastoreUtils.putBlogsInDatastore(postTag, post, nickname, parentID, null);
     assertEquals(1, ds.prepare(new Query(BlogConstants.BLOG_ENTITY_KIND)).countEntities(withLimit(5)));
   }
 
-  // |DatastoreUtils.putBlogsInDatastore| shouldn't put anything without a post in datastore.
+  // |DatastoreUtils.putBlogsInDatastore| shouldn't put anything without a post or image in datastore.
   @Test
   public void PutBlogsInDatastoreTest_withoutPost() {
     String postTag = "#test";
@@ -180,23 +181,23 @@ public final class DatastoreUtilsTest {
     String nickname = "tester";
     long parentID = 0;
     
-    // Null posts aren't allowed.
-    DatastoreUtils.putBlogsInDatastore(postTag, post, nickname, parentID);
+    // Null posts and null images aren't allowed.
+    DatastoreUtils.putBlogsInDatastore(postTag, post, nickname, parentID, null);
     DatastoreService ds = DatastoreServiceFactory.getDatastoreService();
     assertEquals(0, ds.prepare(new Query(BlogConstants.BLOG_ENTITY_KIND)).countEntities(withLimit(5)));
 
-    // Empty posts aren't allowed.
+    // Empty posts and empty images aren't allowed.
     String newPost = "";
-    DatastoreUtils.putBlogsInDatastore(postTag, newPost, nickname, parentID);
+    DatastoreUtils.putBlogsInDatastore(postTag, newPost, nickname, parentID, "");
     assertEquals(0, ds.prepare(new Query(BlogConstants.BLOG_ENTITY_KIND)).countEntities(withLimit(5)));
   }
 
  // Should load and return everything if |loadAll = true|.
   @Test
   public void testDoGetFromDatastore_LoadAll() {
-    DatastoreUtils.putBlogsInDatastore("#general", "Hi", "tester", 0);
-    DatastoreUtils.putBlogsInDatastore("#education", "Hi", "tester", 0);
-    DatastoreUtils.putBlogsInDatastore("#games", "Hi", "tester", 0);
+    DatastoreUtils.putBlogsInDatastore("#general", "Hi", "tester", 0, null);
+    DatastoreUtils.putBlogsInDatastore("#education", "Hi", "tester", 0, null);
+    DatastoreUtils.putBlogsInDatastore("#games", "Hi", "tester", 0, null);
 
     List<String> tagsToSearch = new ArrayList<String>();
     Assert.assertEquals(3, DatastoreUtils.doGetFromDatastore(0, tagsToSearch, /*loadAll=*/true).size());
@@ -215,9 +216,9 @@ public final class DatastoreUtilsTest {
 
   @Test
   public void testDoGetFromDatastore_LoadFollowedTagsPosts() {
-    DatastoreUtils.putBlogsInDatastore("#general", "Hi", "tester", 0);
-    DatastoreUtils.putBlogsInDatastore("#education", "Hi", "tester", 0);
-    DatastoreUtils.putBlogsInDatastore("#games", "Hi", "tester", 0);
+    DatastoreUtils.putBlogsInDatastore("#general", "Hi", "tester", 0, null);
+    DatastoreUtils.putBlogsInDatastore("#education", "Hi", "tester", 0, null);
+    DatastoreUtils.putBlogsInDatastore("#games", "Hi", "tester", 0, null);
 
     List<String> tagsToSearch = new ArrayList<String>();
 
@@ -235,21 +236,21 @@ public final class DatastoreUtilsTest {
     Assert.assertEquals(2, DatastoreUtils.doGetFromDatastore(0, tagsToSearch, false).size());
 
     // New posts for unfollowed tags, still load posts for only followed tags - 2 in this case.
-    DatastoreUtils.putBlogsInDatastore("#music", "Hello", "tester2", 0);
+    DatastoreUtils.putBlogsInDatastore("#music", "Hello", "tester2", 0, null);
     Assert.assertEquals(2, DatastoreUtils.doGetFromDatastore(0, tagsToSearch, false).size());
 
     // New posts for followed tags, include those in the loaded posts - 3 in this case.
-    DatastoreUtils.putBlogsInDatastore("#games", "Let's play", "gamer", 0);
+    DatastoreUtils.putBlogsInDatastore("#games", "Let's play", "gamer", 0, null);
     Assert.assertEquals(3, DatastoreUtils.doGetFromDatastore(0, tagsToSearch, false).size());
   }
 
   // Should load posts for only the requested tag.
   @Test
   public void testDoGetFromDatastore_LoadRequestedTagPosts() {
-    DatastoreUtils.putBlogsInDatastore("#general", "Hi", "tester", 0);
-    DatastoreUtils.putBlogsInDatastore("#education", "Hi", "tester", 0);
-    DatastoreUtils.putBlogsInDatastore("#games", "Hi", "tester", 0);
-    DatastoreUtils.putBlogsInDatastore("#games", "Let's play", "gamer", 0);
+    DatastoreUtils.putBlogsInDatastore("#general", "Hi", "tester", 0, null);
+    DatastoreUtils.putBlogsInDatastore("#education", "Hi", "tester", 0, null);
+    DatastoreUtils.putBlogsInDatastore("#games", "Hi", "tester", 0, null);
+    DatastoreUtils.putBlogsInDatastore("#games", "Let's play", "gamer", 0, null);
 
     UserService userService = UserServiceFactory.getUserService();
     String userEmail = (String) userService.getCurrentUser().getEmail();
@@ -266,5 +267,53 @@ public final class DatastoreUtilsTest {
     tagsToSearch.remove("#games");
     // Should load the post for the followed tag (#general).
     Assert.assertEquals(1, DatastoreUtils.doGetFromDatastore(0, tagsToSearch, false).size());
+  }
+
+  @Test
+  public void PutBlogsInDatastoreTest_withImageOnly() {
+    String postTag = "#test";
+    String post = null;
+    String nickname = "tester";
+    long parentID = 0;
+    String imageUrl = "/serve-image/abc123";
+    DatastoreService ds = DatastoreServiceFactory.getDatastoreService();
+    assertEquals(0, ds.prepare(new Query(BlogConstants.BLOG_ENTITY_KIND)).countEntities(withLimit(5)));
+    
+    DatastoreUtils.putBlogsInDatastore(postTag, post, nickname, parentID, imageUrl);
+    assertEquals(1, ds.prepare(new Query(BlogConstants.BLOG_ENTITY_KIND)).countEntities(withLimit(5)));
+  }
+
+  @Test
+  public void PutBlogsInDatastoreTest_withPostAndImage() {
+    String postTag = "#test";
+    String post = "Check out this image";
+    String nickname = "tester";
+    long parentID = 0;
+    String imageUrl = "/serve-image/abc123";
+    DatastoreService ds = DatastoreServiceFactory.getDatastoreService();
+    assertEquals(0, ds.prepare(new Query(BlogConstants.BLOG_ENTITY_KIND)).countEntities(withLimit(5)));
+    
+    DatastoreUtils.putBlogsInDatastore(postTag, post, nickname, parentID, imageUrl);
+    assertEquals(1, ds.prepare(new Query(BlogConstants.BLOG_ENTITY_KIND)).countEntities(withLimit(5)));
+    
+    List<BlogMessage> messages = DatastoreUtils.LoadAllBlogsOrLast(true);
+    assertEquals(1, messages.size());
+    assertEquals(imageUrl, messages.get(0).getImageUrl());
+    assertEquals(post, messages.get(0).getMessage());
+  }
+
+  @Test
+  public void LoadAllBlogsTest_withImageUrl() {
+    String postTag = "#test";
+    String post = "Post with image";
+    String nickname = "tester";
+    long parentID = 0;
+    String imageUrl = "/serve-image/xyz789";
+    
+    DatastoreUtils.putBlogsInDatastore(postTag, post, nickname, parentID, imageUrl);
+    
+    List<BlogMessage> messages = DatastoreUtils.LoadAllBlogsOrLast(true);
+    assertEquals(1, messages.size());
+    assertEquals(imageUrl, messages.get(0).getImageUrl());
   }
 }

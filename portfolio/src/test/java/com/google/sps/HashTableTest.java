@@ -49,13 +49,13 @@ public final class HashTableTest {
 
     blogMessages.add(
         new BlogMessage(1l, "#general", "I enjoy pop music", "Steven", "", new ArrayList<BlogMessage>(),
-            System.currentTimeMillis(), 0));
+            System.currentTimeMillis(), 0, null));
     blogMessages.add(
         new BlogMessage(2l, "#wellbeing", "Country music is the best music", "Tayyaba", "",
-            new ArrayList<BlogMessage>(), System.currentTimeMillis(), 0));
+            new ArrayList<BlogMessage>(), System.currentTimeMillis(), 0, null));
     blogMessages.add(
         new BlogMessage(3l, "#music", "Classical music makes you smarter", "Andrew", "", new ArrayList<BlogMessage>(),
-            System.currentTimeMillis(), 0));
+            System.currentTimeMillis(), 0, null));
     actual.putInMap(blogMessages);
 
     Collection<String> keys = Arrays.asList("#general", "#wellbeing", "#music");
@@ -75,17 +75,17 @@ public final class HashTableTest {
     for (int i = 0; i < 10; i++) {
       blogMessages.add(
           new BlogMessage(i, "#general", "Test Message Steven", "Steven", "", new ArrayList<BlogMessage>(),
-              System.currentTimeMillis(), 0));
+              System.currentTimeMillis(), 0, null));
     }
     for (int i = 0; i < 4; i++) {
       blogMessages.add(
           new BlogMessage(i, "#wellbeing", "Test Message Tayyaba", "Tayyaba", "", new ArrayList<BlogMessage>(),
-              System.currentTimeMillis(), 0));
+              System.currentTimeMillis(), 0, null));
     }
     for (int i = 0; i < 6; i++) {
       blogMessages.add(
           new BlogMessage(i, "#music", "Test Message Andrew", "Andrew", "", new ArrayList<BlogMessage>(),
-              System.currentTimeMillis(), 0));
+              System.currentTimeMillis(), 0, null));
     }
     actual.putInMap(blogMessages);
     
@@ -106,9 +106,9 @@ public final class HashTableTest {
     for (int i = 0; i < 4; i++) {
       long time = System.currentTimeMillis() + i;
       blogMessages.add(
-          new BlogMessage(i, "#general", "Test Message_" + i, "Steven", "", new ArrayList<BlogMessage>(), time, 0));
+          new BlogMessage(i, "#general", "Test Message_" + i, "Steven", "", new ArrayList<BlogMessage>(), time, 0, null));
       expected.add(
-          new BlogMessage(i, "#general", "Test Message_" + i, "Steven", "", new ArrayList<BlogMessage>(), time, 0));
+          new BlogMessage(i, "#general", "Test Message_" + i, "Steven", "", new ArrayList<BlogMessage>(), time, 0, null));
     }
     actual.putInMap(blogMessages);
 
@@ -126,7 +126,7 @@ public final class HashTableTest {
     List<BlogMessage> blogMessages = new ArrayList<>();
     blogMessages.add(
         new BlogMessage((long) 1, "#Edm", "I listen to Edm while I work.", "Steven", "", new ArrayList<BlogMessage>(),
-            System.currentTimeMillis(), 0));
+            System.currentTimeMillis(), 0, null));
 
     Assert.assertEquals(0, actual.size());
   }

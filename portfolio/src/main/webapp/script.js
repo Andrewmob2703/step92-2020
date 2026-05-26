@@ -31,32 +31,25 @@ postInputArea.addEventListener('keyup', () => {
  
 // Post event listener to submit posts with Fetch on form submit. 
 document.getElementById('post-form').addEventListener('submit', function(postSubmitEvent) {
-  // Prevent form from redirecting to the server.
   postSubmitEvent.preventDefault();
   
-  // Get a reference to all the elements on the form.
   const formData = new FormData(this);
-  const postFormParams = new URLSearchParams();
-  
-  // Append a pair [parameter name: value] of the form's elements
-  // to a URLSearchParams.
-  for (const pair of formData) {
-    postFormParams.append(pair[0], pair[1]);
-  }
  
-  // Make a POST request with the new post and fetch it to add to the DOM.
-  fetch('/data', {method: 'POST', body: postFormParams}).then(
-        response => response.json()).then((msgs) => {
-    const statsListElement = document.getElementById('posts-list');
-    msgs.forEach((msg) => {
-      statsListElement.appendChild(createPostsElements(msg));
+  fetch('/blobstore-upload-url')
+    .then(response => response.text())
+    .then(uploadUrl => {
+      return fetch(uploadUrl, {method: 'POST', body: formData});
+    })
+    .then(response => response.json())
+    .then((msgs) => {
+      const statsListElement = document.getElementById('posts-list');
+      msgs.forEach((msg) => {
+        statsListElement.appendChild(createPostsElements(msg));
+      });
+      resetForm('post-form');
+    }).catch (function(error) {
+      console.log(error);
     });
- 
-    // Empty the post form after a post is submitted.
-    resetForm('post-form');
-  }).catch (function(error) {
-    console.log(error);
-  });
 });
  
 // Reply event listener to submit replies with Fetch on form submit.
@@ -64,22 +57,22 @@ document.getElementById('reply-form').addEventListener('submit', function(replyS
   replySubmitEvent.preventDefault();
  
   const formData = new FormData(this);
-  const replyFormParams = new URLSearchParams();
-  
-  for (const pair of formData) {
-    replyFormParams.append(pair[0], pair[1]);
-  }
  
-  fetch('/data', {method: 'POST', body: replyFormParams})
-        .then(response => response.json()).then((replies) => {
-    replies.forEach((reply) => {
-      let postRepliesContainer = document.getElementById(`repliesli${reply.parentID}`);
-      postRepliesContainer.appendChild(createRepliesElements(reply));
-    });
-    resetForm('reply-form');
-  }).catch (function(error) {
+  fetch('/blobstore-upload-url')
+    .then(response => response.text())
+    .then(uploadUrl => {
+      return fetch(uploadUrl, {method: 'POST', body: formData});
+    })
+    .then(response => response.json())
+    .then((replies) => {
+      replies.forEach((reply) => {
+        let postRepliesContainer = document.getElementById(`repliesli${reply.parentID}`);
+        postRepliesContainer.appendChild(createRepliesElements(reply));
+      });
+      resetForm('reply-form');
+    }).catch (function(error) {
       console.log(error);
-  });
+    });
 });
  
 function openPage(pageName, elmnt, color) {
@@ -224,6 +217,9 @@ function createPostsElements(msg) {
   divEle.appendChild(tagElement);
   divEle.appendChild(userElement);
   divEle.appendChild(messageElement);
+  if (msg.imageUrl) {
+    divEle.appendChild(createImgElement(msg.imageUrl));
+  }
   divEle.appendChild(timeElement);
   divEle.appendChild(replyMsgElement);
   divEle.appendChild(deleteMsgElement);
@@ -270,6 +266,9 @@ function createPostsElementsHome(msg) {
   divEle.appendChild(tagElement);
   divEle.appendChild(userElement);
   divEle.appendChild(messageElement);
+  if (msg.imageUrl) {
+    divEle.appendChild(createImgElement(msg.imageUrl));
+  }
   divEle.appendChild(timeElement);
  
   postElement.appendChild(divEle);
@@ -311,6 +310,9 @@ function createRepliesElements(reply) {
   
   replyContainer.appendChild(userElement);
   replyContainer.appendChild(messageElement);
+  if (reply.imageUrl) {
+    replyContainer.appendChild(createImgElement(reply.imageUrl));
+  }
   replyContainer.appendChild(timeElement);
   replyContainer.appendChild(deleteReplyBtn);
  

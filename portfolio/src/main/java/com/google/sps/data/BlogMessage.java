@@ -26,9 +26,10 @@ public final class BlogMessage {
   private final String tag;
   private final long parentID;
   private final ArrayList<BlogMessage> messageReplies;
+  private final String imageUrl;
   
   public BlogMessage(long id, String tag, String message,
-        String nickname, String email, ArrayList<BlogMessage> messageReplies, long timestamp, long parentID) {
+        String nickname, String email, ArrayList<BlogMessage> messageReplies, long timestamp, long parentID, String imageUrl) {
     this.id = id;
     this.tag = tag;
     this.message = message;
@@ -37,6 +38,7 @@ public final class BlogMessage {
     this.messageReplies = messageReplies;   
     this.timestamp = timestamp;
     this.parentID = parentID;
+    this.imageUrl = imageUrl;
   }
 
   public long getMessageId() {
@@ -71,6 +73,10 @@ public final class BlogMessage {
 
   public long getParentID() {
     return parentID;
+  }
+
+  public String getImageUrl() {
+    return imageUrl;
   }
   
 }
